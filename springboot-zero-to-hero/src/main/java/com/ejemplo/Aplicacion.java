@@ -1,0 +1,58 @@
+
+package com.ejemplo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+
+import com.ejemplo.mensajes.Despedida;
+import com.ejemplo.saludos.Bienvenida;
+
+
+@SpringBootApplication
+public class Aplicacion {
+
+    public static void main(String[] args) {
+        ApplicationContext context = SpringApplication.run(Aplicacion.class, args);
+        Bienvenida saludo = context.getBean(Bienvenida.class);
+        System.out.println(saludo.saludo());
+
+        Despedida despedida = context.getBean(Despedida.class);
+        System.out.println(despedida.mensajeDespedida());
+
+    }
+}
+/*
+
+//Notificador n1 = context.getBean(Notificador.class);
+        Notificador n2 = context.getBean("notificador", Notificador.class);
+        Object n3 = context.getBean("notificador");
+        //System.out.println("n1 == n2: " + (n1 == n2));
+        //System.out.println("n1 == n3: " + (n1 == n3));
+        //Notificador n1 = context.getBean("notificadorInexistente", Notificador.class);
+        CuentaService servicio = context.getBean(CuentaService.class);
+
+        System.out.println("Saldo final: " + servicio.calcularSaldo(1000, 250));
+        
+        CuentaRepository datosCuentaRepositorio = context.getBean(CuentaRepository.class);
+        System.out.println("Saldo en repositorio : " + datosCuentaRepositorio.consultarSaldo());
+        
+    Notificador notificador = new Notificador();
+    notificador.enviarMensaje("Hola, mundo!");
+    SpringApplication.run(Aplicacion.class, args);
+        Notificador n1 = context.getBean(Notificador.class);
+    Notificador n2 = new Notificador();
+    System.out.println("¿Son el mismo objeto? " + (n1 == n2)); //false
+    n1.enviarMensaje("Mensaje desde Spring"); 
+    n2.enviarMensaje("Mensaje desde Java");
+    Notificador notificador = context.getBean(Notificador.class);
+    System.out.println("¿Son el mismo objeto? " + (n1 == notificador)); //false
+    notificador.enviarMensaje("¡Hola desde Spring!");
+    Calculadora calculadora = context.getBean(Calculadora.class);
+    System.out.println("Resultado: " + calculadora.sumar(5, 3));
+
+    String[] nombres = context.getBeanDefinitionNames();
+    for (String nombre : nombres) {
+        System.out.println(nombre);
+    }
+*/
