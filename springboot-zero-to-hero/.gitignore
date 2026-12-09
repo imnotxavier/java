@@ -1,0 +1,23 @@
+# Salida de compilacion de Maven y Java
+target/
+*.class
+*.log
+
+# Metadatos locales de IDE / editores
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+
+# Configuraciones locales y secretos (nunca subir a Git)
+.env
+.env.*
+application-local.properties
+application-local.yml
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
