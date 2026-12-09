@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.ejemplo.mensajes.Despedida;
 import com.ejemplo.saludos.Bienvenida;
+import com.ejemplo.servicios.CuentaService;
 
 
 @SpringBootApplication
@@ -16,11 +17,14 @@ public class Aplicacion {
         ApplicationContext context = SpringApplication.run(Aplicacion.class, args);
         Bienvenida saludo = context.getBean(Bienvenida.class);
         System.out.println(saludo.saludo());
-
+        
+        CuentaService operacionesConSaldo= context.getBean(CuentaService.class);
+        System.out.println(operacionesConSaldo.calcularSaldoConDeposito(500.00));
+   
         Despedida despedida = context.getBean(Despedida.class);
         System.out.println(despedida.mensajeDespedida());
 
-    }
+         }
 }
 /*
 
