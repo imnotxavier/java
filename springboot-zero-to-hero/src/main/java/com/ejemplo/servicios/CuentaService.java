@@ -2,16 +2,19 @@
 package com.ejemplo.servicios;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.ejemplo.Notificador;
 import com.ejemplo.repositorios.CuentaRepository;
+import java.util.Currency;
 
 @Service
 public class CuentaService {
 
     CuentaRepository repositorio;
     Notificador notificador;
+    Currency tipoMoneda;
 
     CuentaService() {
     }
@@ -27,9 +30,11 @@ public class CuentaService {
      */
 
     @Autowired
-    CuentaService(CuentaRepository repositorio, Notificador notificador) {
+    CuentaService(CuentaRepository repositorio, Notificador notificador,
+            @Qualifier("monedaEnDolares") Currency tipoMoneda) {
         this.repositorio = repositorio;
         this.notificador = notificador;
+        this.tipoMoneda = tipoMoneda;
     }
 
     /*
@@ -55,8 +60,9 @@ public class CuentaService {
          * La consulta ocurre cada vez que llamas al método, después de que el servicio
          * ya se haya construido y recibido su repositorio
          */
-        notificador.enviarMensaje("Saludos desde el notificador ");
+        notificador.enviarMensaje("Tipo de moneda actual " + tipoMoneda.getCurrencyCode());
         double saldo = repositorio.consultarSaldo();
+
         return saldo + deposito;
     }
 

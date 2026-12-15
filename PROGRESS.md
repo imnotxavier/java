@@ -1,14 +1,15 @@
 # PROGRESS.md — Estado académico y técnico
 
-**Última sincronización con ChatGPT:** 2026-12-04  
-**Origen:** conversaciones del proyecto SpringBoot y último resultado de terminal compartido por el usuario.  
+**Última actualización:** 2026-12-15  
+**Origen:** sesiones prácticas en IDE local y conversaciones previas del proyecto SpringBoot.  
 **Regla:** lo indicado aquí como académico no sustituye la revisión del código existente.
 
 ## Resumen académico
 
 - **Clase 01 — Introducción al ecosistema:** terminada según lo informado por el usuario. No constan aquí todas las evidencias ni una puntuación final detallada; no inventarlas.
 - **Clase 02 — IoC y ApplicationContext:** **APROBADA Y CERRADA**, por decisión explícita del usuario tras los checkpoints práctico, conceptual y correctivo.
-- **Clase 03 — Dependency Injection:** en curso; subtemas 3.1 y 3.2 aprobados y cerrados; subtema 3.3 (`@Configuration` y `@Bean`) autorizado y en curso.
+- **Clase 03 — Dependency Injection:** **APROBADA Y CERRADA** (2026-12-15), por autorización explícita del usuario tras aprobar los cuatro subtemas (`3.1` a `3.4`, promedio `87.75/100`, sin errores críticos).
+- **Clase 04 — Ciclo de vida y scopes:** **autorizada**; iniciar en una nueva conversación desde el subtema `4.1` (`singleton` vs. `prototype`), revisando antes la **Bitácora de dudas** al final de este archivo.
 
 | Subtema | Estado | Evaluación recuperada |
 |---|---|---|
@@ -18,6 +19,8 @@
 | 2.4 — Estereotipos y component scanning | Cerrado | 89/100 |
 | 3.1 — Inyección por constructor | Cerrado | 85/100 |
 | 3.2 — `@Autowired` y resolución automática de dependencias | Cerrado | 88/100 |
+| 3.3 — `@Configuration` y `@Bean` | Cerrado | 87/100 |
+| 3.4 — `@Qualifier`, `@Primary` y desambiguación de dependencias | Cerrado | 91/100 |
 
 - **Checkpoint integrador anterior:** 100/100, registrado previamente; **no equivale** a cierre automático del subtema 2.4 ni de la Clase 02.
 - **Diagnóstico de retención (2026-12-04):** 7/7, de carácter diagnóstico, **sin nueva calificación formal**. Reconoce IoC, `ApplicationContext`, `@Component`, `@Service`, `getBean()`, comportamiento singleton y comparación de identidad con `==`.
@@ -45,7 +48,29 @@ Saldo en repositorio : 1500.0
 
 ## Siguiente objetivo
 
-Continuar la Clase 03, subtema 3.3: `@Configuration` y `@Bean` (abierto / pendiente de implementación práctica por el usuario y checkpoint).
+Iniciar en una **nueva conversación** la **Clase 04 — Ciclo de vida y scopes**, comenzando exclusivamente por el **subtema 4.1 (`singleton` vs. `prototype`)** sobre el micro-sistema bancario existente (`CuentaService`, `CuentaRepository`, `Notificador`, `BancoConfig`). Consultar la **Bitácora de dudas** antes de plantear el primer ejercicio.
+
+### Cierre de 3.4 y de la Clase 03 — 2026-12-15
+
+- **Práctica e implementación independiente:**
+  1. El usuario definió dos métodos `@Bean` de tipo `java.util.Currency` en `BancoConfig.java`: `monedaEnPesos()` (`"MXN"`) y `monedaEnDolares()` (`"USD"`), provocando y analizando en consola `NoUniqueBeanDefinitionException` (`expected single matching bean but found 2: monedaEnPesos,monedaEnDolares`).
+  2. Añadió `@Primary` sobre `monedaEnPesos()` y comprobó en consola que `CuentaService` recibió `"MXN"` por defecto (`Notificación: Tipo de moneda actual MXN`).
+  3. Sin quitar `@Primary` de `monedaEnPesos()`, agregó `@Qualifier("monedaEnDolares")` antes del parámetro `Currency tipoMoneda` en el constructor `@Autowired` de `CuentaService.java` (tras corregir un detalle de sintaxis donde inicialmente colocó `@Qualifier` a la derecha del parámetro y con `"USD"` en lugar del nombre del bean). Predijo correctamente que ganaría dólares y verificó en consola `Notificación: Tipo de moneda actual USD` y `2000.0`.
+- **Archivos inspeccionados/modificados:** `config/BancoConfig.java`, `servicios/CuentaService.java` y `Aplicacion.java` (se conservan `config/EjemploBeanConfig.java` y `externo/AuditoriaExterna.java` por decisión expresa del usuario como material de referencia).
+- **Interpretación y evaluación:** explicó la causa del conflicto por ambigüedad de tipo, la ubicación de `@Primary` frente a `@Qualifier`, el origen del nombre del bean a partir del nombre del método `@Bean`, la **precedencia** de `@Qualifier` sobre `@Primary` y resolvió correctamente un caso integrador de toda la Clase 03 (`TransferenciaService` con constructor único sin `@Autowired` ni `@Qualifier`). Se pulió vocabulario Java (*anotación* vs. *decoración*, *firma del constructor* vs. *firma del método*) y se repasó el contraste final entre `@Autowired` y `@Qualifier`. Checkpoint de 3.4: **91/100, aprobado** sin errores críticos. **Clase 03 cerrada formalmente por autorización explícita del usuario.**
+- **Primer paso preciso para la próxima conversación (Clase 04, subtema 4.1):**
+  1. Inspeccionar en modo solo lectura el estado del repositorio (`pwd`, `git status --short`, `pom.xml`, `src/`) y confirmar que sigue limpio en verde.
+  2. Comenzar `4.1` (`singleton` vs. `prototype`) comprobando con código real sobre nuestros beans actuales cuántas instancias crea Spring por defecto (`singleton`) frente a `@Scope("prototype")`, cuidando reforzar los puntos de la bitácora.
+
+### Cierre de 3.3 — 2026-12-15
+
+- **Práctica e implementación independiente:**
+  1. El usuario creó `src/main/java/com/ejemplo/config/BancoConfig.java` (`@Configuration`) con el método `@Bean public Currency importeEnDigitos()` retornando `Currency.getInstance("MXN")` (eligiendo la sobrecarga `getInstance(String currencyCode)`).
+  2. Inicialmente inyectó `BancoConfig` en `CuentaService`; tras aclarar la diferencia entre la clase fábrica (`BancoConfig`) y el tipo de retorno registrado como bean (`Currency`), corrigió `CuentaService` para inyectar `java.util.Currency` en su constructor `@Autowired` e incluyó `tipoMoneda.getCurrencyCode()` en `notificador.enviarMensaje(...)`.
+  3. Ejecución observada en verde (`Java 21.0.13`, `Spring Boot 4.0.0`): `Notificación: Tipo de moneda actual MXN` y `2000.0`.
+  4. Predijo correctamente que al comentar `@Bean` fallaría en el arranque del contexto (`SpringApplication.run`), verificó el diagnóstico del *FailureAnalyzer* (`Parameter 2 of constructor in ...CuentaService required a bean of type 'java.util.Currency' that could not be found`) y restauró `@Bean` dejando la aplicación en verde.
+- **Archivos inspeccionados/modificados:** `config/BancoConfig.java`, `servicios/CuentaService.java`, `Aplicacion.java`, `config/EjemploBeanConfig.java` y `externo/AuditoriaExterna.java`.
+- **Interpretación y evaluación:** explicó la diferencia de construcción entre `@Component` y `@Bean`, por qué `CuentaService` requiere `Currency` y no `BancoConfig`, y por qué la ausencia de `@Bean` impide inicializar el servicio al arrancar el contexto. Se reforzó mencionar explícitamente que `Currency` es código externo/JDK no editable con `@Component`, y precisar que quien falló al inicializarse fue `CuentaService`. Checkpoint de 3.3: **87/100, aprobado** sin errores críticos. Cerrado con autorización expresa del usuario.
 
 ### Traspaso de 3.3 — 2026-12-09
 
@@ -114,6 +139,24 @@ Continuar la Clase 03, subtema 3.3: `@Configuration` y `@Bean` (abierto / pendie
    - *Acuerdo pedagógico:* mantener `CuentaService` → `CuentaRepository` + `Notificador` (+ `BancoConfig`) como micro-sistema bancario coherente durante los fundamentos de Fase 1, rumbo al proyecto integrador formal del `ROADMAP.md` (*Sistema de Gestión de Solicitudes*).
 7. **Estándar XML en `pom.xml` e higiene de Git (`3.2`):**
    - *Duda resuelta:* eliminar la línea vacía antes de `<?xml ...?>` corrige un error de sintaxis XML estricto para IDEs sin romper Codespaces; los artefactos compilados (`target/`) y carpetas locales de IDE (`.vscode/`) se excluyen con `.gitignore`.
+8. **Inyectar el producto (`Currency`) y no la fábrica (`BancoConfig`) (`3.3` — 2026-12-15):**
+   - *Confusión detectada:* al conectar `BancoConfig` con `CuentaService`, declarar inicialmente `BancoConfig tipoMoneda` como atributo y parámetro del constructor en lugar de `Currency tipoMoneda`.
+   - *Aclaración clave:* `@Bean` registra en el `ApplicationContext` una instancia del **tipo de retorno** del método (`Currency`), no la clase `@Configuration`. El servicio consumidor pide el producto (`Currency`) y ni siquiera necesita importar `BancoConfig`.
+9. **Orden cronológico real de ejecución: arranque vs. `getBean` vs. llamada al método (`3.3` — 2026-12-15):**
+   - *Duda resuelta:* distinguir los 3 momentos de ejecución: (1) `SpringApplication.run(...)` construye e inyecta los beans (por eso un bean faltante falla ahí mismo), (2) `context.getBean(...)` solo recupera la referencia ya creada, y (3) `System.out.println(servicio.metodo(...))` evalúa primero el método interno (ejecutando ahí `notificador.enviarMensaje(...)`) antes de imprimir el valor retornado.
+10. **Motivo principal de `@Bean` para entrevistas (`3.3` — 2026-12-15):**
+    - *Qué reforzar:* además de permitir construcción personalizada (como métodos fábrica `Currency.getInstance("MXN")`), recordar siempre mencionar primero que **no podemos editar el código fuente de clases del JDK o librerías externas `.jar` para anotarlas con `@Component`**.
+11. **Sobrecarga de métodos (*method overloading*) en APIs de Java (`3.3` — 2026-12-15):**
+    - *Duda resuelta:* al usar autocompletado en `Currency.getInstance(...)` aparecieron dos firmas (`Locale` y `String`). Se eligió `getInstance(String currencyCode)` para `"MXN"` y se introdujo el término *sobrecarga de métodos*.
+12. **Sintaxis de anotaciones en parámetros y nombre del bean en `@Qualifier` (`3.4` — 2026-12-15):**
+    - *Confusión detectada:* escribir inicialmente `Currency tipoMoneda @Qualifier("USD")` (anotación al final y con el valor interno `"USD"`).
+    - *Qué reforzar:* (a) en Java toda **anotación** va **a la izquierda** de lo que modifica (`@Qualifier("monedaEnDolares") Currency tipoMoneda`); (b) `@Qualifier` busca el **nombre del bean en el `ApplicationContext`** (por defecto, el nombre del método `@Bean`: `"monedaEnDolares"`), no el argumento interno con que se construyó (`"USD"`).
+13. **Precisión terminológica: `precedencia` vs. `scope`, y `anotación` vs. `decoración` (`3.4` — 2026-12-15):**
+    - *Confusión detectada:* usar la palabra *scope* para referirse a por qué `@Qualifier` le gana a `@Primary`, y llamar *decoración* a una *anotación* Java (`@Bean`).
+    - *Qué reforzar especialmente en Clase 04:* que `@Qualifier` gane sobre `@Primary` es **precedencia / especificidad**; **`scope`** en Spring significa el alcance/ciclo de instancias de un bean (`singleton`, `prototype`, etc., tema central de la Clase 04). En Java siempre decir **anotación** (no decorador/decoración) y **firma del constructor** (no firma del método cuando se trata del constructor).
+14. **Cuándo usar `@Autowired` y cómo no mezclarlo con `@Qualifier` (cierre `Clase 03` — 2026-12-15):**
+    - *Duda de repaso:* recordar exactamente cuándo y por qué es necesario `@Autowired`.
+    - *Regla de bolsillo para reforzar:* con **1 solo constructor**, `@Autowired` es opcional; con **2 o más constructores**, `@Autowired` es obligatorio en el único constructor elegido. **`@Autowired`** desempata **qué constructor** de tu clase debe llamar Spring; **`@Qualifier`** desempata **cuál bean** del contenedor inyectar cuando hay varios del mismo tipo.
 
 ## Plantilla de actualización al finalizar cada sesión
 

@@ -14,7 +14,7 @@
 
 1. Lee `ROADMAP.md` para el **temario cerrado** y `PROGRESS.md` para lo **aprobado y pendiente**.
 2. Lee el código y el árbol del proyecto para conocer su **estado técnico real**. **No inventes** clases, paquetes, tests, dependencias o comportamiento no inspeccionados.
-3. Estado académico: **Clase 01 completada según el usuario; Clase 02 aprobada y cerrada; Clase 03 autorizada, subtema 3.1 en curso**. Consulta `PROGRESS.md` para las evidencias y no avances a 3.2 sin validar 3.1.
+3. Estado académico: **Clase 01 completada según el usuario; Clases 02 y 03 aprobadas y cerradas; Clase 04 autorizada (iniciar en subtema 4.1: scopes `singleton` vs. `prototype`)**. Consulta `PROGRESS.md` (incluyendo su **Bitácora de dudas**) para las evidencias y puntos a reforzar; no avances de subtema sin validar el anterior.
 4. Si `PROGRESS.md` entra en conflicto con una afirmación reciente del usuario, preguntar por la evidencia y actualizar el registro de forma explícita; no aprobar clases por inferencia.
 5. Las conversaciones de ChatGPT **no se sincronizan automáticamente** con las sesiones de Codex; estos archivos son el puente de contexto.
 
@@ -25,12 +25,12 @@
 - **No resolver automáticamente el ejercicio ni entregar todo el código**. Primero ofrecer consignas y pistas progresivas. Mostrar soluciones completas solo cuando el usuario las pida o después de una revisión pedagógica explícita.
 - Evitar largos monólogos teóricos y no repetir temas aprobados, salvo cuando un error observado lo justifique.
 - Usar el código existente como material de estudio. Cambios mínimos, de una sola idea por iteración; no generar estructuras empresariales anticipadamente.
-- Al empezar la respuesta, indicar progreso compacto acorde al subtema actual: `Fase 1 · Clase 03/30 · Tema 3.1 · Estado: en curso`.
+- Al empezar la respuesta, indicar progreso compacto acorde al subtema actual, por ejemplo: `Fase 1 · Clase 04/30 · Tema 4.1 · Estado: en curso`.
 - **Detenerse al terminar cada subtema**. El usuario controla cuándo avanzar. Reservar una evaluación de cierre; escala 0–100, mínimo 80 y sin errores críticos.
 
-## Alcance anterior: Clase 02 / subtema 2.4
+## Alcance histórico cerrado: Clases 02 y 03
 
-La Clase 02 fue cerrada por autorización del usuario. Las siguientes notas conservan su alcance histórico; la práctica actual es la Clase 03, subtema 3.1, inyección por constructor.
+Las Clases 02 y 03 fueron aprobadas y cerradas por autorización del usuario (evidencias, notas y bitácora de dudas en `PROGRESS.md`). La práctica actual corresponde a la **Clase 04 (Ciclo de vida y scopes)** del `ROADMAP.md`, comenzando por el subtema `4.1` (`singleton` vs. `prototype`).
 
 - Estudiar con práctica **`@Component`, `@Service`, `@Repository`, `@Controller`**, su intención y el **component scanning** (alcance de paquetes, detección de clases y errores de registro).
 - Demostrar qué beans descubre realmente el contenedor, por ejemplo inspeccionando el contexto, y diagnosticar un componente no descubierto.
