@@ -9,7 +9,7 @@
 - **Clase 01 — Introducción al ecosistema:** terminada según lo informado por el usuario. No constan aquí todas las evidencias ni una puntuación final detallada; no inventarlas.
 - **Clase 02 — IoC y ApplicationContext:** **APROBADA Y CERRADA**, por decisión explícita del usuario tras los checkpoints práctico, conceptual y correctivo.
 - **Clase 03 — Dependency Injection:** **APROBADA Y CERRADA** (2026-12-15), por autorización explícita del usuario tras aprobar los cuatro subtemas (`3.1` a `3.4`, promedio `87.75/100`, sin errores críticos).
-- **Clase 04 — Ciclo de vida y scopes:** **autorizada**; iniciar en una nueva conversación desde el subtema `4.1` (`singleton` vs. `prototype`), revisando antes la **Bitácora de dudas** al final de este archivo.
+- **Clase 04 — Ciclo de vida y scopes:** **en curso** (iniciada 2026-12-15); subtema `4.1` (`singleton` vs. `prototype`) abierto con práctica inicial completada (`singleton`, comparación con `new` y cambio a `@Scope("prototype")`), pendiente la variación `prototype` dentro de `singleton` y el checkpoint de cierre.
 
 | Subtema | Estado | Evaluación recuperada |
 |---|---|---|
@@ -21,6 +21,7 @@
 | 3.2 — `@Autowired` y resolución automática de dependencias | Cerrado | 88/100 |
 | 3.3 — `@Configuration` y `@Bean` | Cerrado | 87/100 |
 | 3.4 — `@Qualifier`, `@Primary` y desambiguación de dependencias | Cerrado | 91/100 |
+| 4.1 — Scopes: `singleton` vs. `prototype` | En curso (abierto) | Pendiente de verificar |
 
 - **Checkpoint integrador anterior:** 100/100, registrado previamente; **no equivale** a cierre automático del subtema 2.4 ni de la Clase 02.
 - **Diagnóstico de retención (2026-12-04):** 7/7, de carácter diagnóstico, **sin nueva calificación formal**. Reconoce IoC, `ApplicationContext`, `@Component`, `@Service`, `getBean()`, comportamiento singleton y comparación de identidad con `==`.
@@ -48,7 +49,23 @@ Saldo en repositorio : 1500.0
 
 ## Siguiente objetivo
 
-Iniciar en una **nueva conversación** la **Clase 04 — Ciclo de vida y scopes**, comenzando exclusivamente por el **subtema 4.1 (`singleton` vs. `prototype`)** sobre el micro-sistema bancario existente (`CuentaService`, `CuentaRepository`, `Notificador`, `BancoConfig`). Consultar la **Bitácora de dudas** antes de plantear el primer ejercicio.
+Continuar desde casa la **Clase 04 — Ciclo de vida y scopes** en el **subtema 4.1 (`singleton` vs. `prototype`)**: ejecutar la variación pendiente sobre `CuentaService` (`singleton`) consumiendo `Notificador` (`@Scope("prototype")`) en dos llamadas seguidas a `calcularSaldoConDeposito(...)`, analizar el resultado y realizar el checkpoint de evaluación de `4.1`.
+
+### Traspaso de 4.1 — 2026-12-15
+
+- **Estado:** abierto / pendiente de validación (sin calificación todavía).
+- **Objetivo práctico trabajado:** comprobar en código real el scope por defecto `singleton` frente a `@Scope("prototype")` y frente a `new` manual, observando tanto identidad de referencias (`==`) como estado mutable (`int contador`).
+- **Archivos inspeccionados/modificados:** inspeccionados `pom.xml`, `servicios/CuentaService.java`, `repositorios/CuentaRepository.java` y `config/BancoConfig.java`; modificados por el usuario `Notificador.java` y `Aplicacion.java`.
+- **Ejecución y evidencia observable:**
+  1. **Comportamiento `singleton` y estado compartido:** el usuario declaró `int contador = 0;` en `Notificador.java` e incrementó `contador++` en `enviarMensaje(...)`. Al ejecutar `Aplicacion.java`, observó `contador 1` (desde `CuentaService`), `contador 2` y `contador 3` (desde `context.getBean(Notificador.class)`), comprobando que el `Notificador` inyectado en `CuentaService` y los obtenidos con `getBean` eran la misma instancia. Tras ajustar la variable `n2` en `Aplicacion.java`, confirmó `n1 == n2: true` y explicó que `singleton` reutiliza la instancia en memoria.
+  2. **Iniciativa propia (`singleton` vs. `new` fuera de Spring):** agregó `Notificador n3 = new Notificador();` y comprobó `n1 == n3: false`.
+  3. **Cambio a `@Scope("prototype")`:** añadió `@Scope("prototype")` en `Notificador.java`, ejecutó y comprobó que `n1 == n2` pasó a `false` (instancias distintas fabricadas por el contenedor en cada solicitud). *(Detalle menor pendiente de limpiar al retomar: en `Aplicacion.java` líneas 24 y 27 los textos `"hola desde notificador n2"` y `"n1"` están cruzados respecto a las variables `n1` y `n2`).*
+- **Qué falta:**
+  - Probar qué ocurre cuando un bean `singleton` (`CuentaService`) tiene inyectado por constructor un bean `prototype` (`Notificador`) y se invoca dos veces el método de negocio.
+  - Realizar el checkpoint de cierre de `4.1` (0–100, mínimo 80 y sin errores críticos) antes de pasar a `4.2`.
+- **Primer paso preciso al retomar en casa:**
+  1. Abrir `Aplicacion.java`, emparejar opcionalmente los textos de `n1` y `n2`, y añadir justo debajo de `operacionesConSaldo.calcularSaldoConDeposito(500.00)` una segunda llamada: `System.out.println(operacionesConSaldo.calcularSaldoConDeposito(200.00));`.
+  2. Anticipar si la notificación de esa segunda llamada imprimirá `contador 1` o `contador 2`, ejecutar para verificarlo y pasar al checkpoint de cierre de `4.1`.
 
 ### Cierre de 3.4 y de la Clase 03 — 2026-12-15
 
@@ -157,6 +174,9 @@ Iniciar en una **nueva conversación** la **Clase 04 — Ciclo de vida y scopes*
 14. **Cuándo usar `@Autowired` y cómo no mezclarlo con `@Qualifier` (cierre `Clase 03` — 2026-12-15):**
     - *Duda de repaso:* recordar exactamente cuándo y por qué es necesario `@Autowired`.
     - *Regla de bolsillo para reforzar:* con **1 solo constructor**, `@Autowired` es opcional; con **2 o más constructores**, `@Autowired` es obligatorio en el único constructor elegido. **`@Autowired`** desempata **qué constructor** de tu clase debe llamar Spring; **`@Qualifier`** desempata **cuál bean** del contenedor inyectar cuando hay varios del mismo tipo.
+15. **Teoría de `singleton` vs. `@Scope("prototype")` vs. `new` manual (`4.1` — 2026-12-15):**
+    - *Dudas abordadas:* por qué Spring aplica `singleton` por defecto, cómo se refleja en memoria y qué hace `@Scope("prototype")` al volver `false` la comparación `n1 == n2`.
+    - *Puntos clave a validar en el checkpoint de `4.1`:* (a) en Spring, `singleton` es una instancia única **por `ApplicationContext` y por definición de bean** (sin constructor `private`), ideal para servicios *stateless*, con el riesgo de que cualquier atributo mutable (`int contador`) se comparte entre todos; (b) `@Scope("prototype")` usa la clase como molde y crea una instancia nueva gestionada por Spring en cada solicitud al contenedor (a diferencia de `new` manual, Spring sí resuelve e inyecta sus dependencias); (c) reforzar qué pasa cuando un `prototype` se inyecta una sola vez en el constructor de un `singleton`.
 
 ## Plantilla de actualización al finalizar cada sesión
 

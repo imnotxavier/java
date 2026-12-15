@@ -20,6 +20,17 @@ public class Aplicacion {
         CuentaService operacionesConSaldo = context.getBean(CuentaService.class);
         System.out.println(operacionesConSaldo.calcularSaldoConDeposito(500.00));
 
+        Notificador n1 = context.getBean(Notificador.class);
+        n1.enviarMensaje("hola desde notificador n2");
+
+        Notificador n2 = context.getBean(Notificador.class);
+        n2.enviarMensaje("hola desde notificador n1");
+        System.out.println("n1 == n2: " + (n1 == n2));
+
+        // comprobacion no singleton
+        Notificador n3 = new Notificador();
+        System.out.println("n1 == n3: " + (n1 == n3));
+
         Despedida despedida = context.getBean(Despedida.class);
         System.out.println(despedida.mensajeDespedida());
 
@@ -44,7 +55,7 @@ public class Aplicacion {
  * datosCuentaRepositorio.consultarSaldo());
  * 
  * Notificador notificador = new Notificador();
- * notificador.enviarMensaje("Hola, mundo!");
+ * c
  * SpringApplication.run(Aplicacion.class, args);
  * Notificador n1 = context.getBean(Notificador.class);
  * Notificador n2 = new Notificador();
