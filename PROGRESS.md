@@ -1,6 +1,6 @@
 # PROGRESS.md — Estado académico y técnico
 
-**Última actualización:** 2026-12-15  
+**Última actualización:** 2026-12-18  
 **Origen:** sesiones prácticas en IDE local y conversaciones previas del proyecto SpringBoot.  
 **Regla:** lo indicado aquí como académico no sustituye la revisión del código existente.
 
@@ -9,7 +9,7 @@
 - **Clase 01 — Introducción al ecosistema:** terminada según lo informado por el usuario. No constan aquí todas las evidencias ni una puntuación final detallada; no inventarlas.
 - **Clase 02 — IoC y ApplicationContext:** **APROBADA Y CERRADA**, por decisión explícita del usuario tras los checkpoints práctico, conceptual y correctivo.
 - **Clase 03 — Dependency Injection:** **APROBADA Y CERRADA** (2026-12-15), por autorización explícita del usuario tras aprobar los cuatro subtemas (`3.1` a `3.4`, promedio `87.75/100`, sin errores críticos).
-- **Clase 04 — Ciclo de vida y scopes:** **en curso** (iniciada 2026-12-15); subtema `4.1` (`singleton` vs. `prototype`) abierto con práctica inicial completada (`singleton`, comparación con `new` y cambio a `@Scope("prototype")`), pendiente la variación `prototype` dentro de `singleton` y el checkpoint de cierre.
+- **Clase 04 — Ciclo de vida y scopes:** **en curso** (iniciada 2026-12-15); subtemas `4.1` (**85/100**) y `4.2` (**86/100**) **APROBADOS Y CERRADOS**. Subtema `4.3` (configuración externa, `application.properties`/YAML y `profiles`) **en curso**.
 
 | Subtema | Estado | Evaluación recuperada |
 |---|---|---|
@@ -21,7 +21,9 @@
 | 3.2 — `@Autowired` y resolución automática de dependencias | Cerrado | 88/100 |
 | 3.3 — `@Configuration` y `@Bean` | Cerrado | 87/100 |
 | 3.4 — `@Qualifier`, `@Primary` y desambiguación de dependencias | Cerrado | 91/100 |
-| 4.1 — Scopes: `singleton` vs. `prototype` | En curso (abierto) | Pendiente de verificar |
+| 4.1 — Scopes: `singleton` vs. `prototype` | Cerrado | 85/100 |
+| 4.2 — Ciclo de vida: inicialización y destrucción | Cerrado | 86/100 |
+| 4.3 — Configuración externa, properties/YAML y profiles | En curso (abierto) | Pendiente de verificar |
 
 - **Checkpoint integrador anterior:** 100/100, registrado previamente; **no equivale** a cierre automático del subtema 2.4 ni de la Clase 02.
 - **Diagnóstico de retención (2026-12-04):** 7/7, de carácter diagnóstico, **sin nueva calificación formal**. Reconoce IoC, `ApplicationContext`, `@Component`, `@Service`, `getBean()`, comportamiento singleton y comparación de identidad con `==`.
@@ -49,7 +51,40 @@ Saldo en repositorio : 1500.0
 
 ## Siguiente objetivo
 
-Continuar desde casa la **Clase 04 — Ciclo de vida y scopes** en el **subtema 4.1 (`singleton` vs. `prototype`)**: ejecutar la variación pendiente sobre `CuentaService` (`singleton`) consumiendo `Notificador` (`@Scope("prototype")`) en dos llamadas seguidas a `calcularSaldoConDeposito(...)`, analizar el resultado y realizar el checkpoint de evaluación de `4.1`.
+Continuar desde casa la **Clase 04** en el **subtema `4.3` (Configuración externa, `application.properties`/YAML y `profiles`)**: crear `src/main/resources/application.properties` con `banco.saldo-inicial=3000.0`, inyectarlo con `@Value("${banco.saldo-inicial}")` en el constructor de `CuentaRepository.java`, y continuar después con valores por defecto, equivalencia YAML y `profiles`.
+
+### Traspaso de 4.3 — 2026-12-18
+
+- **Estado:** abierto (consigna inicial planteada, aún sin cambios de `4.3` en código). Subtemas `4.1` (`85/100`) y `4.2` (`86/100`) **cerrados** en esta sesión.
+- **Acuerdo pedagógico de comentarios en código:** por solicitud explícita del usuario, toda anotación de Spring en el repositorio lleva encima un comentario de 2 líneas: **(1) qué hace la anotación en Spring** y **(2) `Uso real:` en proyectos de producción**. Ya aplicado en `Aplicacion.java`, `Notificador.java`, `CuentaService.java`, `CuentaRepository.java` y `BancoConfig.java`; mantener esta convención en `@Value`, `@Profile` y futuras clases.
+- **Qué funcionó en esta sesión:**
+  - Se completó y aprobó `4.1` (`singleton` vs. `prototype`, incluyendo un `prototype` inyectado dentro de un `singleton` y panorama de los 6 scopes oficiales).
+  - Se completó y aprobó `4.2` (`@PostConstruct` y `@PreDestroy` en `CuentaService` y `Notificador`, verificando la ausencia de `@PostConstruct` con `new` manual y la ausencia de `@PreDestroy` en beans `prototype`). `Notificador.java` quedó de nuevo como `singleton` (`// @Scope("prototype")` comentado).
+- **Qué falta:** todo el bloque práctico de `4.3` (`application.properties` + `@Value`, valores por defecto / YAML, `profiles`) y el checkpoint de cierre de `4.3` / Clase 04.
+- **Primer paso preciso al retomar en casa:**
+  1. Ejecutar `git pull` para traer el último commit de `origin/main`.
+  2. Crear `src/main/resources/application.properties` (la carpeta `resources` aún no existe) con `banco.saldo-inicial=3000.0`.
+  3. En `CuentaRepository.java`, declarar `double saldoInicial;`, recibir `@Value("${banco.saldo-inicial}") double saldoInicial` en el constructor (añadiendo su comentario de 2 líneas de estudio + uso real), retornarlo en `consultarSaldo()` y ejecutar `Aplicacion.java` esperando `3500.0` y `3200.0` (además de ver al final `--> @PreDestroy de Notificador`).
+
+### Cierre de 4.2 — 2026-12-18
+
+- **Práctica e implementación independiente:**
+  1. El usuario agregó en `CuentaService.java` trazas en el constructor `@Autowired`, un método anotado con `@PostConstruct` (usando `tipoMoneda.getCurrencyCode()`, corrigiendo por su cuenta un escape de comillas inicial) y otro con `@PreDestroy`. Predijo correctamente el orden `1 → 2 → 3` y verificó que `1` y `2` ocurrieron durante `SpringApplication.run(...)` y `3` al finalizar la aplicación.
+  2. Añadió `@PostConstruct` y `@PreDestroy` en `Notificador.java` (mientras conservaba `@Scope("prototype")`). Antes de ejecutar, dedujo por sí mismo que `new Notificador()` (`n3`) no ejecutaría `@PostConstruct` por no estar gestionado por Spring, y comprobó en consola: `3` ejecuciones de `@PostConstruct` (para `CuentaService`, `n1` y `n2`, cada una justo antes de usarse), `0` para `new Notificador()`, y `0` ejecuciones de `@PreDestroy` para `Notificador` (`prototype`) frente a `1` ejecución de `@PreDestroy` en `CuentaService` (`singleton`).
+- **Archivos inspeccionados/modificados:** `servicios/CuentaService.java`, `Notificador.java` y `Aplicacion.java`.
+- **Interpretación y evaluación (Checkpoint `4.2` — `86/100`, aprobado sin errores críticos):**
+  - Ordenó con exactitud las 4 fases del ciclo de vida, identificó los casos reales de uso de `@PostConstruct` (precarga/validación inicial) y `@PreDestroy` (cierre de hilos/archivos/conexiones) y explicó por qué `singleton` sí tiene cierre gestionado mientras que `prototype` puede generar múltiples instancias abiertas.
+  - Se reforzaron tres precisiones técnicas para entrevistas: (1) `@PostConstruct` garantiza que **todas las dependencias ya fueron inyectadas**; (2) `@PreDestroy` se dispara **al cerrarse el `ApplicationContext`**; y (3) quien suelta la referencia de los `prototype` es **Spring** (no Java) específicamente para permitir que el *Garbage Collector* de la JVM libere su memoria RAM y evitar un *memory leak*.
+- **Estado:** **Cerrado** por autorización explícita del usuario (`86/100`, 2026-12-18). Se añadieron comentarios de repaso sobre `@PostConstruct` y `@PreDestroy` en `CuentaService.java` y `Notificador.java`, dejando comentado `@Scope("prototype")` en `Notificador.java`.
+
+### Cierre de 4.1 — 2026-12-18
+
+- **Práctica final e implementación independiente:** el usuario añadió en `Aplicacion.java` la segunda llamada consecutiva `operacionesConSaldo.calcularSaldoConDeposito(200.00)` mientras `CuentaService` permanecía como `singleton` y `Notificador` tenía `@Scope("prototype")`. Ejecutó y observó en consola `contador 1` (`2000.0`) seguido de `contador 2` (`1700.0`) en `CuentaService`, frente a `contador 1` y `contador 1` (`n1 == n2: false`) al pedir `Notificador` directamente con `context.getBean(...)`.
+- **Interpretación y evaluación (Checkpoint `4.1` — `85/100`, aprobado sin errores críticos):**
+  - Identificó correctamente que `singleton` es el scope por defecto en Spring (1 instancia) y explicó con gran claridad por qué `CuentaService` reutilizó la misma instancia de `Notificador` (`contador 2`) inicializada al arrancar la aplicación, frente a pedir `Notificador` directamente al contenedor.
+  - Planteó por iniciativa propia el ejemplo clásico de un **carrito de compras** para ilustrar datos distintos por usuario. Se afinaron dos matices clave para reforzar: (1) los scopes en Spring se aplican a **beans/objetos completos** y no a métodos/funciones sueltas (`CarritoService` con la lógica sigue siendo `singleton`, mientras que un objeto `Carrito` con estado de usuario en memoria sería `prototype` o `session`); y (2) la ventaja técnica principal de `prototype` sobre `new` manual es que **Spring Framework** además resuelve e **inyecta automáticamente las dependencias** del nuevo objeto.
+  - Se respondió su consulta sobre los demás scopes existentes en Spring Framework (`request`, `session`, `application`, `websocket` en aplicaciones web).
+- **Estado:** **Cerrado** por autorización explícita del usuario (`85/100`, 2026-12-18). A petición del usuario se añadieron comentarios breves de repaso junto a las anotaciones de Spring en `Aplicacion.java`, `Notificador.java`, `CuentaService.java`, `CuentaRepository.java` y `BancoConfig.java` sin alterar la lógica.
 
 ### Traspaso de 4.1 — 2026-12-15
 
@@ -174,9 +209,17 @@ Continuar desde casa la **Clase 04 — Ciclo de vida y scopes** en el **subtema 
 14. **Cuándo usar `@Autowired` y cómo no mezclarlo con `@Qualifier` (cierre `Clase 03` — 2026-12-15):**
     - *Duda de repaso:* recordar exactamente cuándo y por qué es necesario `@Autowired`.
     - *Regla de bolsillo para reforzar:* con **1 solo constructor**, `@Autowired` es opcional; con **2 o más constructores**, `@Autowired` es obligatorio en el único constructor elegido. **`@Autowired`** desempata **qué constructor** de tu clase debe llamar Spring; **`@Qualifier`** desempata **cuál bean** del contenedor inyectar cuando hay varios del mismo tipo.
-15. **Teoría de `singleton` vs. `@Scope("prototype")` vs. `new` manual (`4.1` — 2026-12-15):**
-    - *Dudas abordadas:* por qué Spring aplica `singleton` por defecto, cómo se refleja en memoria y qué hace `@Scope("prototype")` al volver `false` la comparación `n1 == n2`.
-    - *Puntos clave a validar en el checkpoint de `4.1`:* (a) en Spring, `singleton` es una instancia única **por `ApplicationContext` y por definición de bean** (sin constructor `private`), ideal para servicios *stateless*, con el riesgo de que cualquier atributo mutable (`int contador`) se comparte entre todos; (b) `@Scope("prototype")` usa la clase como molde y crea una instancia nueva gestionada por Spring en cada solicitud al contenedor (a diferencia de `new` manual, Spring sí resuelve e inyecta sus dependencias); (c) reforzar qué pasa cuando un `prototype` se inyecta una sola vez en el constructor de un `singleton`.
+15. **Teoría de `singleton` vs. `@Scope("prototype")` vs. `new` manual (`4.1` — 2026-12-15 / 2026-12-18):**
+    - *Dudas abordadas:* por qué Spring aplica `singleton` por defecto, cómo se refleja en memoria, qué hace `@Scope("prototype")` al volver `false` la comparación `n1 == n2`, y qué otros scopes existen además de `singleton` y `prototype`.
+    - *Matices reforzados en el checkpoint (`85/100`):*
+      - (a) **El scope aplica a objetos/beans completos, no a funciones/métodos individuales:** en el ejemplo del carrito de compras propuesto por el usuario, `CarritoService` (la clase con los métodos de consulta/lógica) **sí es `singleton`**, mientras que un objeto `Carrito` que guarde ítems de un usuario en atributos no podría ser `singleton` (`prototype` o `session`).
+      - (b) **Ventaja concreta de `prototype` frente a `new` manual:** no es solo comodidad; con `@Scope("prototype")` **Spring Framework** fabrica la instancia nueva **e inyecta automáticamente todas sus dependencias** (con `new` pierdes la inyección de dependencias).
+      - (c) **Otros scopes oficiales de Spring Framework:** además de los 2 scopes Core (`singleton` y `prototype`, disponibles en cualquier app), en aplicaciones Web existen 4 scopes adicionales: `request` (1 por petición HTTP), `session` (1 por sesión HTTP de usuario), `application` (1 por `ServletContext`) y `websocket` (1 por sesión WebSocket).
+16. **Ciclo de vida (`@PostConstruct` / `@PreDestroy`) y destrucción en `prototype` (`4.2` — 2026-12-18):**
+    - *Duda resuelta:* cómo se destruye o limpia un bean con `@Scope("prototype")` si Spring no ejecuta `@PreDestroy`.
+    - *Qué recordar para entrevistas:*
+      - (a) **Memoria RAM vs. recursos externos:** la memoria RAM de un `prototype` la limpia solo el ***Garbage Collector* de Java** cuando deja de referenciarse; precisamente por eso **Spring** suelta la referencia del `prototype` tras su `@PostConstruct` (si Spring guardara todas las referencias hasta el apagado, provocaría un *memory leak*). Si el `prototype` abre recursos externos (archivos/conexiones), quien lo pidió debe cerrarlo explícitamente (p. ej. implementando `AutoCloseable` con `try-with-resources`).
+      - (b) **Garantía y momento exacto:** `@PostConstruct` garantiza que **todas las dependencias ya están inyectadas** (no son `null`); `@PreDestroy` (solo en `singleton` y scopes con cierre gestionado) se dispara **cuando el `ApplicationContext` se está cerrando**.
 
 ## Plantilla de actualización al finalizar cada sesión
 

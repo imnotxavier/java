@@ -9,6 +9,8 @@ import com.ejemplo.mensajes.Despedida;
 import com.ejemplo.saludos.Bienvenida;
 import com.ejemplo.servicios.CuentaService;
 
+// @SpringBootApplication: Combina @Configuration, @EnableAutoConfiguration y @ComponentScan desde com.ejemplo hacia abajo.
+// Uso real: clase principal única que arranca todo el contenedor y la auto-configuración del microservicio o monolito.
 @SpringBootApplication
 public class Aplicacion {
 
@@ -19,6 +21,7 @@ public class Aplicacion {
 
         CuentaService operacionesConSaldo = context.getBean(CuentaService.class);
         System.out.println(operacionesConSaldo.calcularSaldoConDeposito(500.00));
+        System.out.println(operacionesConSaldo.calcularSaldoConDeposito(200.00));
 
         Notificador n1 = context.getBean(Notificador.class);
         n1.enviarMensaje("hola desde notificador n2");
